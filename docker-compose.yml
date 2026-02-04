@@ -1,0 +1,23 @@
+services:
+  privatebin:
+    image: privatebin/nginx-fpm-alpine:latest
+    container_name: privatebin
+    restart: always
+    network_mode: host
+    volumes:
+      - ./privatebin-data:/srv/data        # Хранение зашифрованных данных приложения
+    environment:
+      - TZ=Europe/Berlin
+
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: always
+    # Использование сети хоста для определения внешнего IP адреса
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile    # Конфигурация веб-сервера
+      - ./caddy-data:/data                  # Хранение SSL-сертификатов и ключей
+      - ./caddy-config:/config              # Хранение кэша и внутренних настроек
+    depends_on:
+      - privatebin
